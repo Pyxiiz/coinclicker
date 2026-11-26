@@ -1,5 +1,6 @@
 package coinclicker;
 
+import coinclicker.cost.DiscountedCost;
 import coinclicker.cost.ExponentialCost;
 import coinclicker.cost.LinearCost;
 import coinclicker.factory.RegistryUpgradeFactory;
@@ -16,7 +17,6 @@ import coinclicker.ui.SwingGameLoop;
 
 import javax.swing.SwingUtilities;
 
-/** Composition root: the only place concrete classes are instantiated and wired together. */
 public class Main {
 
     public static void main(String[] args) {
@@ -26,7 +26,7 @@ public class Main {
     private static void start() {
         RegistryUpgradeFactory factory = new RegistryUpgradeFactory();
         factory.register("click-power",  () -> new ClickPowerUpgrade(new LinearCost()));
-        factory.register("auto-miner",   () -> new AutoClickerUpgrade(new ExponentialCost(1.15)));
+        factory.register("auto-miner",   () -> new AutoClickerUpgrade(new DiscountedCost(new ExponentialCost(1.15), 0.8)));
         factory.register("golden-touch", () -> new MultiplierUpgrade(new ExponentialCost(2.0)));
 
         GameState state = new GameState(new CoinWallet());

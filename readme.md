@@ -16,3 +16,17 @@ shared steps for buying an upgrade: attempt to spend coins, then increase the up
 and apply its effect only if spending succeeds. The subclasses supply different effects: 
 ClickPowerUpgrade improves clicking, AutoClickerUpgrade adds passive income, and MultiplierUpgrade
 multiplies earnings. This avoids repeating the purchase process in every upgrade class.
+
+Factory Pattern
+We used a Factory to create upgrades. UpgradeFactory defines create(id) and createAll(), and
+RegistryUpgradeFactory implements it with a map of ids to suppliers. Main registers each upgrade
+there, so the shop only asks the factory for upgrades and never uses "new" on a concrete upgrade
+class. Adding an upgrade means registering one more entry, with no changes to the shop or the game.
+
+Decorator Pattern
+We used the Decorator pattern to change prices without touching the pricing algorithms.
+DiscountedCost implements CostStrategy and also wraps another CostStrategy. It asks the wrapped
+strategy for the price and scales it by a factor. Because it has the same interface as what it wraps,
+it can be stacked, and Upgrade does not know it is there. In Main the Auto Miner uses
+new DiscountedCost(new ExponentialCost(1.15), 0.8), a 20% discount. This is different from
+Strategy: Strategy picks the pricing algorithm, while Decorator wraps one to change its result.
