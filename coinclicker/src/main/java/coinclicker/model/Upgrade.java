@@ -1,30 +1,24 @@
 package coinclicker.model;
 
-import coinclicker.cost.CostStrategy;
-
 public abstract class Upgrade {
-    private final String name;
-    private final long baseCost;
-    private final CostStrategy costStrategy;   // injected
+    private final UpgradeSpec spec;  
     private int level;
 
-    protected Upgrade(String name, long baseCost, CostStrategy costStrategy) {
-        this.name = name;
-        this.baseCost = baseCost;
-        this.costStrategy = costStrategy;
+    protected Upgrade(UpgradeSpec spec) {
+        if (spec == null) throw new IllegalArgumentException("spec must not be null");
+        this.spec = spec;
     }
 
-    // Template Method: the order of steps is fixed, subclasses only supply applyEffect
-    public final boolean purchase(GameState state) {
-        if (!state.getWallet().trySpend(currentCost())) return false;
+    public final boolean purchase(UpgradeContext context) {
+        if (!context.getWallet().trySpend(currentCost())) return false;
         level++;
-        applyEffect(state);
+        applyEffect(context);
         return true;
     }
 
-    protected abstract void applyEffect(GameState state);
+    protected abstract void applyEffect(UpgradeContext context);
 
-    public long currentCost() { return costStrategy.costFor(baseCost, level); }
-    public String getName()   { return name; }
+    public long currentCost() { return spec.costStrategy().costFor(spec.baseCost(), level); }
+    public String getName()   { return spec.name(); }
     public int getLevel()     { return level; }
 }

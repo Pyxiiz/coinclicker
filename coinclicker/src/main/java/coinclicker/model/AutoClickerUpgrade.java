@@ -1,8 +1,12 @@
 package coinclicker.model;
 
-import coinclicker.cost.CostStrategy;
-
 public class AutoClickerUpgrade extends Upgrade {
-    public AutoClickerUpgrade(CostStrategy c) { super("Auto Miner", 50, c); }
-    @Override protected void applyEffect(GameState s) { s.addCoinsPerSecond(1); }
+    private final long bonusPerSecond;
+
+    public AutoClickerUpgrade(UpgradeSpec spec, long bonusPerSecond) {
+        super(spec);
+        this.bonusPerSecond = bonusPerSecond;
+    }
+
+    @Override protected void applyEffect(UpgradeContext c) { c.addCoinsPerSecond(bonusPerSecond); }
 }

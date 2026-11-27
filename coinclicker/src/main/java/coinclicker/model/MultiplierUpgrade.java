@@ -1,8 +1,12 @@
 package coinclicker.model;
 
-import coinclicker.cost.CostStrategy;
-
 public class MultiplierUpgrade extends Upgrade {
-    public MultiplierUpgrade(CostStrategy c) { super("Golden Touch", 500, c); }
-    @Override protected void applyEffect(GameState s) { s.multiplyBy(1.5); }
+    private final double factor;
+
+    public MultiplierUpgrade(UpgradeSpec spec, double factor) {
+        super(spec);
+        this.factor = factor;
+    }
+
+    @Override protected void applyEffect(UpgradeContext context) { context.multiplyBy(factor); }
 }

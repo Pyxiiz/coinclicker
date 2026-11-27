@@ -4,6 +4,7 @@ import coinclicker.cost.LinearCost;
 import coinclicker.model.AutoClickerUpgrade;
 import coinclicker.model.ClickPowerUpgrade;
 import coinclicker.model.Upgrade;
+import coinclicker.model.UpgradeSpec;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -12,10 +13,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class RegistryUpgradeFactoryTest {
 
     private RegistryUpgradeFactory newFactory() {
-        RegistryUpgradeFactory f = new RegistryUpgradeFactory();
-        f.register("click", () -> new ClickPowerUpgrade(new LinearCost()));
-        f.register("auto",  () -> new AutoClickerUpgrade(new LinearCost()));
-        return f;
+        RegistryUpgradeFactory factory = new RegistryUpgradeFactory();
+        factory.register("click", () -> new ClickPowerUpgrade(new UpgradeSpec("Click", 10, new LinearCost()), 1));
+        factory.register("auto",  () -> new AutoClickerUpgrade(new UpgradeSpec("Auto", 50, new LinearCost()), 1));
+        return factory;
     }
 
     @Test void createBuildsTheRegisteredUpgrade() {
@@ -23,8 +24,8 @@ class RegistryUpgradeFactoryTest {
     }
 
     @Test void createReturnsAFreshInstanceEachTime() {
-        RegistryUpgradeFactory f = newFactory();
-        assertNotSame(f.create("click"), f.create("click"));
+        RegistryUpgradeFactory factory = newFactory();
+        assertNotSame(factory.create("click"), factory.create("click"));
     }
 
     @Test void unknownIdThrows() {

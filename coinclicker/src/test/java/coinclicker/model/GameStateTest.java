@@ -12,66 +12,66 @@ class GameStateTest {
     private GameState newState() { return new GameState(new CoinWallet()); }
 
     @Test void clickAddsCoins() {
-        GameState s = newState();
-        s.click();
-        assertEquals(1, s.getWallet().getBalance());
+        GameState state = newState();
+        state.click();
+        assertEquals(1, state.getWallet().getBalance());
     }
 
     @Test void tickGivesPassiveIncome() {
-        GameState s = newState();
-        s.addCoinsPerSecond(3);
-        s.tick();
-        assertEquals(3, s.getWallet().getBalance());
+        GameState state = newState();
+        state.addCoinsPerSecond(3);
+        state.tick();
+        assertEquals(3, state.getWallet().getBalance());
     }
 
     @Test void multiplierAffectsClickIncome() {
-        GameState s = newState();
-        s.multiplyBy(2.0);
-        s.click();
-        assertEquals(2, s.getWallet().getBalance());
+        GameState state = newState();
+        state.multiplyBy(2.0);
+        state.click();
+        assertEquals(2, state.getWallet().getBalance());
     }
 
     @Test void listenerIsNotifiedOnClick() {
-        GameState s = newState();
+        GameState state = newState();
         long[] seen = {-1};
-        s.addListener(new GameListener() {
-            public void onCoinsChanged(long c) { seen[0] = c; }
-            public void onUpgradePurchased(Upgrade u) { }
+        state.addListener(new GameListener() {
+            public void onCoinsChanged(long coins) { seen[0] = coins; }
+            public void onUpgradePurchased(Upgrade upgrade) { }
         });
-        s.click();
+        state.click();
         assertEquals(1, seen[0]);
     }
 
     @Test void removedListenerIsNotNotified() {
-        GameState s = newState();
+        GameState state = newState();
         boolean[] called = {false};
-        GameListener l = new GameListener() {
-            public void onCoinsChanged(long c) { called[0] = true; }
-            public void onUpgradePurchased(Upgrade u) { }
+        GameListener listener = new GameListener() {
+            public void onCoinsChanged(long coins) { called[0] = true; }
+            public void onUpgradePurchased(Upgrade upgrade) { }
         };
-        s.addListener(l);
-        s.removeListener(l);
-        s.click();
+        state.addListener(listener);
+        state.removeListener(listener);
+        state.click();
         assertFalse(called[0]);
     }
 
     @Test void buyNotifiesCoinsBeforePurchase() {
-        GameState s = newState();
-        s.getWallet().add(10);
+        GameState state = newState();
+        state.getWallet().add(10);
         List<String> events = new ArrayList<>();
-        s.addListener(new GameListener() {
-            public void onCoinsChanged(long c) { events.add("coins"); }
-            public void onUpgradePurchased(Upgrade u) { events.add("purchased"); }
+        state.addListener(new GameListener() {
+            public void onCoinsChanged(long coins) { events.add("coins"); }
+            public void onUpgradePurchased(Upgrade upgrade) { events.add("purchased"); }
         });
-        s.buy(new ClickPowerUpgrade(new LinearCost()));
+        state.buy(new ClickPowerUpgrade(new UpgradeSpec("Stronger Fingers", 10, new LinearCost()), 1));
         assertEquals(List.of("coins", "purchased"), events);
     }
 
     @Test void canAffordReflectsBalance() {
-        GameState s = newState();
-        Upgrade u = new ClickPowerUpgrade(new LinearCost());
-        assertFalse(s.canAfford(u));
-        s.getWallet().add(10);
-        assertTrue(s.canAfford(u));
+        GameState state = newState();
+        Upgrade upgrade = new ClickPowerUpgrade(new UpgradeSpec("Stronger Fingers", 10, new LinearCost()), 1);
+        assertFalse(state.canAfford(upgrade));
+        state.getWallet().add(10);
+        assertTrue(state.canAfford(upgrade));
     }
 }

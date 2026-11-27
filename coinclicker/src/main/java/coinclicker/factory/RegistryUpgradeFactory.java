@@ -25,7 +25,7 @@ public class RegistryUpgradeFactory implements UpgradeFactory {
     @Override
     public List<Upgrade> createAll() {
         List<Upgrade> result = new ArrayList<>();
-        creators.values().forEach(c -> result.add(c.get()));
+        creators.values().forEach(creator -> result.add(creator.get()));
         return result;
     }
 }

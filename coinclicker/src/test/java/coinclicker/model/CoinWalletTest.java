@@ -6,26 +6,26 @@ import static org.junit.jupiter.api.Assertions.*;
 class CoinWalletTest {
 
     @Test void addIncreasesBalance() {
-        Wallet w = new CoinWallet();
-        w.add(5);
-        assertEquals(5, w.getBalance());
+        Wallet wallet = new CoinWallet();
+        wallet.add(5);
+        assertEquals(5, wallet.getBalance());
     }
 
     @Test void addRejectsNegativeAmounts() {
-        Wallet w = new CoinWallet();
-        assertThrows(IllegalArgumentException.class, () -> w.add(-1));
+        Wallet wallet = new CoinWallet();
+        assertThrows(IllegalArgumentException.class, () -> wallet.add(-1));
     }
 
     @Test void spendFailsWhenBroke() {
-        Wallet w = new CoinWallet();
-        assertFalse(w.trySpend(5));
-        assertEquals(0, w.getBalance());
+        Wallet wallet = new CoinWallet();
+        assertFalse(wallet.trySpend(5));
+        assertEquals(0, wallet.getBalance());
     }
 
     @Test void spendSucceedsAndDeducts() {
-        Wallet w = new CoinWallet();
-        w.add(10);
-        assertTrue(w.trySpend(4));
-        assertEquals(6, w.getBalance());
+        Wallet wallet = new CoinWallet();
+        wallet.add(10);
+        assertTrue(wallet.trySpend(4));
+        assertEquals(6, wallet.getBalance());
     }
 }

@@ -3,7 +3,7 @@ package coinclicker.model;
 import java.util.ArrayList;
 import java.util.List;
 
-public class GameState {
+public class GameState implements Game, UpgradeContext {
     private final Wallet wallet;                       // injected
     private final List<GameListener> listeners = new ArrayList<>();
     private long coinsPerClick = 1;
@@ -14,9 +14,10 @@ public class GameState {
         this.wallet = wallet;
     }
 
-    public void addListener(GameListener l)    { listeners.add(l); }
-    public void removeListener(GameListener l) { listeners.remove(l); }
+    @Override public void addListener(GameListener listener)    { listeners.add(listener); }
+    @Override public void removeListener(GameListener listener) { listeners.remove(listener); }
 
+    @Override
     public void click() {
         wallet.add(Math.round(coinsPerClick * multiplier));
         notifyCoinsChanged();
@@ -27,26 +28,28 @@ public class GameState {
         notifyCoinsChanged();
     }
 
+    @Override
     public boolean canAfford(Upgrade upgrade) {
         return wallet.getBalance() >= upgrade.currentCost();
     }
 
+    @Override
     public boolean buy(Upgrade upgrade) {
         if (!upgrade.purchase(this)) return false;
         notifyCoinsChanged();
-        listeners.forEach(l -> l.onUpgradePurchased(upgrade));
+        listeners.forEach(listener -> listener.onUpgradePurchased(upgrade));
         return true;
     }
 
     private void notifyCoinsChanged() {
         long balance = wallet.getBalance();
-        listeners.forEach(l -> l.onCoinsChanged(balance));
+        listeners.forEach(listener -> listener.onCoinsChanged(balance));
     }
 
-    public Wallet getWallet()             { return wallet; }
-    public void addCoinsPerClick(long n)  { coinsPerClick += n; }
-    public void addCoinsPerSecond(long n) { coinsPerSecond += n; }
-    public void multiplyBy(double m)      { multiplier *= m; }
+    @Override public Wallet getWallet()             { return wallet; }
+    @Override public void addCoinsPerClick(long amount)  { coinsPerClick += amount; }
+    @Override public void addCoinsPerSecond(long amount) { coinsPerSecond += amount; }
+    @Override public void multiplyBy(double factor)      { multiplier *= factor; }
     public long getCoinsPerClick()        { return coinsPerClick; }
     public long getCoinsPerSecond()       { return coinsPerSecond; }
     public double getMultiplier()         { return multiplier; }

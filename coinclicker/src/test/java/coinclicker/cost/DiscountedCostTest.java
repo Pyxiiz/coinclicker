@@ -6,9 +6,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class DiscountedCostTest {
 
     @Test void discountScalesTheWrappedCost() {
-        CostStrategy c = new DiscountedCost(new LinearCost(), 0.5);
-        assertEquals(5, c.costFor(10, 0));    // 10 * 0.5
-        assertEquals(15, c.costFor(10, 2));   // 30 * 0.5
+        CostStrategy strategy = new DiscountedCost(new LinearCost(), 0.5);
+        assertEquals(5, strategy.costFor(10, 0));    // 10 * 0.5
+        assertEquals(15, strategy.costFor(10, 2));   // 30 * 0.5
     }
 
     @Test void factorOfOneChangesNothing() {
@@ -18,13 +18,13 @@ class DiscountedCostTest {
     }
 
     @Test void decoratorsStack() {
-        CostStrategy c = new DiscountedCost(new DiscountedCost(new LinearCost(), 0.5), 0.5);
-        assertEquals(25, c.costFor(100, 0));  // 100 * 0.5 * 0.5
+        CostStrategy strategy = new DiscountedCost(new DiscountedCost(new LinearCost(), 0.5), 0.5);
+        assertEquals(25, strategy.costFor(100, 0));  // 100 * 0.5 * 0.5
     }
 
     @Test void surchargeAboveOneIsAllowed() {
-        CostStrategy c = new DiscountedCost(new LinearCost(), 2.0);
-        assertEquals(20, c.costFor(10, 0));
+        CostStrategy strategy = new DiscountedCost(new LinearCost(), 2.0);
+        assertEquals(20, strategy.costFor(10, 0));
     }
 
     @Test void rejectsNonPositiveFactorAndNullInner() {
