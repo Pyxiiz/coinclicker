@@ -13,6 +13,10 @@ import java.awt.GridLayout;
 import java.util.ArrayList;
 import java.util.List;
 
+
+import javax.swing.ImageIcon;
+import java.awt.Image;
+
 public class ShopPanel extends JPanel implements GameListener {
     private final List<Runnable> rowUpdaters = new ArrayList<>();
 
@@ -22,6 +26,27 @@ public class ShopPanel extends JPanel implements GameListener {
 
         for (Upgrade upgrade : catalog) {
             JLabel info = new JLabel();
+
+
+            String imagePath = switch (upgrade.getName()) {
+                case "Stronger Fingers" -> "/assets/finger.png";
+                case "Auto Miner" -> "/assets/miner.png";
+                case "Golden Touch" -> "/assets/golden_touch.png";
+                default -> null;
+            };
+            JLabel upgradeIcon = new JLabel();
+
+            if (imagePath != null) {
+                ImageIcon icon = new ImageIcon(
+                        getClass().getResource(imagePath)
+                );
+
+                Image image = icon.getImage()
+                        .getScaledInstance(64, 64, Image.SCALE_SMOOTH);
+
+                upgradeIcon.setIcon(new ImageIcon(image));
+            }
+
             JButton buy = new JButton("Buy");
             buy.addActionListener(event -> state.buy(upgrade));
 
@@ -29,6 +54,8 @@ public class ShopPanel extends JPanel implements GameListener {
             row.add(info, BorderLayout.CENTER);
             row.add(buy, BorderLayout.EAST);
             add(row);
+            row.add(upgradeIcon, BorderLayout.WEST);
+
 
             rowUpdaters.add(() -> {
                 info.setText(upgrade.getName() + " (Lv " + upgrade.getLevel()
